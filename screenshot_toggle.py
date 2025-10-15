@@ -21,6 +21,40 @@ class ScreenshotHandler(FileSystemEventHandler):
         self.last_file = None
         self.last_time = 0
 
+    def _process_screenshot(self, file_path):
+        """Process a screenshot file - rename if needed and copy to clipboard."""
+        # Avoid duplicate events
+        current_time = time.time()
+        if file_path == self.last_file and (current_time - self.last_time) < 2:
+            return
+
+        self.last_file = file_path
+        self.last_time = current_time
+
+        path_obj = Path(file_path)
+        filename = path_obj.name
+        final_path = file_path
+
+        # If filename starts with a dot, remove it
+        if filename.startswith('.') and filename != '.':
+            new_filename = filename[1:]
+            new_path = path_obj.parent / new_filename
+
+            try:
+                os.rename(file_path, new_path)
+                final_path = str(new_path)
+                time.sleep(0.1)
+            except Exception as e:
+                print(f"Failed to rename file: {e}")
+                return
+
+        # Copy quoted path to clipboard
+        try:
+            quoted_path = f'"{final_path}"'
+            subprocess.run(['pbcopy'], input=quoted_path.encode(), check=True)
+        except Exception as e:
+            print(f"Failed to copy path to clipboard: {e}")
+
     def on_created(self, event):
         """Called when a new file is created."""
         if event.is_directory:
@@ -28,37 +62,21 @@ class ScreenshotHandler(FileSystemEventHandler):
 
         # Only process screenshot files (png by default on macOS)
         if event.src_path.endswith(('.png', '.jpg', '.jpeg')):
-            # Avoid duplicate events
-            current_time = time.time()
-            if event.src_path == self.last_file and (current_time - self.last_time) < 1:
-                return
+            self._process_screenshot(event.src_path)
 
-            self.last_file = event.src_path
-            self.last_time = current_time
+    def on_modified(self, event):
+        """Called when a file is modified - macOS might use this for screenshots."""
+        if event.is_directory:
+            return
 
-            path_obj = Path(event.src_path)
-            filename = path_obj.name
-            final_path = event.src_path
-
-            # If filename starts with a dot, remove it
-            if filename.startswith('.') and filename != '.':
-                new_filename = filename[1:]
-                new_path = path_obj.parent / new_filename
-
-                try:
-                    os.rename(event.src_path, new_path)
-                    final_path = str(new_path)
-                    time.sleep(0.1)
-                except Exception as e:
-                    print(f"Failed to rename file: {e}")
-                    return
-
-            # Copy quoted path to clipboard
+        # Only process screenshot files (png by default on macOS)
+        if event.src_path.endswith(('.png', '.jpg', '.jpeg')):
+            # Check if file exists and has size (fully written)
             try:
-                quoted_path = f'"{final_path}"'
-                subprocess.run(['pbcopy'], input=quoted_path.encode(), check=True)
-            except Exception as e:
-                print(f"Failed to copy path to clipboard: {e}")
+                if os.path.exists(event.src_path) and os.path.getsize(event.src_path) > 0:
+                    self._process_screenshot(event.src_path)
+            except Exception:
+                pass
 
 
 class ScreenshotToggle(rumps.App):
