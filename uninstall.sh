@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "Uninstalling Screenshot Debug Toggle..."
+echo "Uninstalling AIShot..."
 
 # Unload LaunchAgent
 PLIST_PATH="$HOME/Library/LaunchAgents/com.screenshot.toggle.plist"
@@ -25,5 +25,5 @@ killall SystemUIServer 2>/dev/null || true
 echo ""
 echo "Uninstallation complete!"
 echo ""
-echo "Note: Your debug screenshots in ~/work/debug/shots/ have been preserved."
+echo "Note: Your screenshots in ~/.aishot/ have been preserved."
 echo "You can delete them manually if desired."

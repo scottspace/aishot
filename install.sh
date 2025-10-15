@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "Installing Screenshot Debug Toggle..."
+echo "Installing AIShot..."
 
 # Check if Python 3 is installed
 if ! command -v python3 &> /dev/null; then
@@ -13,10 +13,10 @@ fi
 echo "Installing Python dependencies..."
 pip3 install rumps watchdog
 
-# Create debug directory
-DEBUG_DIR="$HOME/work/debug/shots"
-echo "Creating debug directory at $DEBUG_DIR..."
-mkdir -p "$DEBUG_DIR"
+# Create aishot directory
+AISHOT_DIR="$HOME/.aishot"
+echo "Creating screenshot directory at $AISHOT_DIR..."
+mkdir -p "$AISHOT_DIR"
 
 # Copy the script to a standard location
 INSTALL_DIR="$HOME/.local/bin"
@@ -52,10 +52,10 @@ cat > "$PLIST_PATH" <<EOF
     <false/>
 
     <key>StandardOutPath</key>
-    <string>$DEBUG_DIR/../screenshot_toggle.log</string>
+    <string>$AISHOT_DIR/aishot.log</string>
 
     <key>StandardErrorPath</key>
-    <string>$DEBUG_DIR/../screenshot_toggle.error.log</string>
+    <string>$AISHOT_DIR/aishot.error.log</string>
 </dict>
 </plist>
 EOF
@@ -68,14 +68,14 @@ launchctl load "$PLIST_PATH"
 echo ""
 echo "Installation complete!"
 echo ""
-echo "The Screenshot Debug Toggle app is now running in your menu bar."
+echo "AIShot is now running in your menu bar."
 echo "Look for a gray circle (⚪) or green circle (🟢) icon."
 echo ""
 echo "Usage:"
 echo "  - Click the icon and select 'Toggle' to switch between modes"
 echo "  - Gray (⚪): Normal mode - screenshots go to ~/Desktop"
-echo "  - Green (🟢): Debug mode - screenshots go to $DEBUG_DIR"
-echo "  - In debug mode, screenshot paths are automatically copied to clipboard"
+echo "  - Green (🟢): AI mode - screenshots go to $AISHOT_DIR"
+echo "  - In AI mode, screenshot paths are automatically copied to clipboard"
 echo ""
 echo "To uninstall:"
 echo "  ./uninstall.sh"

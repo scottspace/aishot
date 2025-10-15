@@ -66,7 +66,7 @@ class ScreenshotToggle(rumps.App):
         super(ScreenshotToggle, self).__init__("⚪", quit_button=None)
 
         # Define paths
-        self.debug_path = str(Path.home() / "work" / "debug" / "shots")
+        self.debug_path = str(Path.home() / ".aishot")
         self.default_path = str(Path.home() / "Desktop")
 
         # Ensure debug directory exists
